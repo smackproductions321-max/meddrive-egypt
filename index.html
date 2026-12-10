@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedDrive Egypt</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-900 flex flex-col items-center py-4 px-3">
+
+  <div class="w-full max-w-4xl bg-slate-900 text-white rounded-2xl p-4 mb-3 flex flex-wrap items-center justify-between gap-2 border border-slate-800">
+    <div>
+      <div class="font-extrabold text-base">MedDrive Egypt <span class="text-emerald-400">| ميد درايف</span></div>
+      <div id="sbStatus" class="text-xs text-slate-400">Initializing Supabase...</div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="toggleDir()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-xs font-bold">RTL / LTR</button>
+      <button type="button" onclick="openAdminModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-xs font-bold">
+        Admin (<span id="adminCount">0</span>)
+      </button>
+    </div>
+  </div>
+
+  <div class="w-full max-w-4xl grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+    <button type="button" id="tab-doctor" onclick="setRole('doctor')" class="p-3 rounded-xl bg-white text-slate-900 font-bold text-xs text-left border-2 border-emerald-500">Doctor (طبيب)</button>
+    <button type="button" id="tab-radiology" onclick="setRole('radiology')" class="p-3 rounded-xl bg-slate-900 text-slate-200 font-bold text-xs text-left border border-slate-800">X-Ray Tech (أشعة)</button>
+    <button type="button" id="tab-nurse" onclick="setRole('nurse')" class="p-3 rounded-xl bg-slate-900 text-slate-200 font-bold text-xs text-left border border-slate-800">Nurse (تمريض)</button>
+    <button type="button" id="tab-sim" onclick="setRole('sim')" class="p-3 rounded-xl bg-slate-900 text-slate-200 font-bold text-xs text-left border border-slate-800">Bidding & 30%</button>
+  </div>
+
+  <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+    <div id="banner" class="bg-emerald-700 text-white p-4 flex items-center justify-between">
+      <div>
+        <div id="bannerTitle" class="font-extrabold text-base">Doctor Registration</div>
+        <div id="bannerSub" class="text-xs text-emerald-100">Step 1 of 2</div>
+      </div>
+      <button type="button" onclick="autoFill()" class="px-3 py-1.5 rounded-xl bg-white/20 text-xs font-bold">Auto-Fill</button>
+    </div>
+    <div id="viewBody" class="p-4 space-y-3"></div>
+    <div id="viewFooter" class="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+      <button type="button" id="prevStepBtn" onclick="prevStep()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold disabled:opacity-40">Back</button>
+      <button type="button" id="nextStepBtn" onclick="nextStep()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Next</button>
+    </div>
+  </div>
+
+  <div id="adminModal" class="fixed inset-0 hidden bg-black/75 flex items-center justify-center p-4 z-50">
+    <div class="bg-white w-full max-w-2xl rounded-2xl overflow-hidden max-h-[85vh] flex flex-col">
+      <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+        <span class="font-bold text-sm">Admin — Provider Applications</span>
+        <button type="button" onclick="closeAdminModal()" class="px-2 py-1 rounded bg-slate-800 text-xs font-bold">X</button>
+      </div>
+      <div id="adminContent" class="p-4 overflow-y-auto space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
