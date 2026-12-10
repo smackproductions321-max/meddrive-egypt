@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <link rel="manifest" href="manifest.json" />
+  <title>MedDrive Egypt | Doctor, X-Ray Tech & Nurse Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: "Inter", "Cairo", sans-serif; background-color: #090d16; }
+    [dir="rtl"] body, [dir="rtl"] * { font-family: "Cairo", "Inter", sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-900 flex flex-col items-center py-4 px-2 sm:px-6">
+
+  <header class="w-full max-w-5xl mb-3 bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4 text-white flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center font-extrabold text-slate-950 text-lg">M+</div>
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="font-bold text-base sm:text-lg">MedDrive Egypt <span class="text-emerald-400 text-sm">| ميد درايف</span></h1>
+          <span id="sbBadge" class="text-[11px] bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-full font-semibold">Initializing...</span>
+        </div>
+        <p class="text-xs text-slate-400">Home Doctors, X-Ray Technicians & Nurses • 30% Platform Commission</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 flex-wrap">
+      <button type="button" onclick="toggleViewport()" id="viewBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold border border-slate-700">Desktop Expand</button>
+      <button type="button" onclick="toggleLang()" id="langBtn" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold">العربية (RTL)</button>
+      <button type="button" onclick="openAdminModal()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold flex items-center gap-1.5">
+        <span>Admin</span>
+        <span id="adminBadge" class="bg-slate-950 text-emerald-400 px-1.5 py-0.5 rounded-full text-[11px]">0</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="w-full max-w-5xl mb-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
+    <button type="button" id="tab-doctor" onclick="selectRole('doctor')" class="p-3 rounded-xl bg-white text-slate-900 font-bold text-xs text-left border-2 border-emerald-500 flex items-center gap-2.5">
+      <span class="text-xl">🩺</span>
+      <div>
+        <div class="text-[10px] uppercase text-emerald-600">App 1</div>
+        <div>Doctor (طبيب)</div>
+      </div>
+    </button>
+    <button type="button" id="tab-radiology" onclick="selectRole('radiology')" class="p-3 rounded-xl bg-slate-900 text-slate-200 font-bold text-xs text-left border border-slate-800 flex items-center gap-2.5">
+      <span class="text-xl">☢️</span>
+      <div>
+        <div class="text-[10px] uppercase text-cyan-400">App 2</div>
+        <div>X-Ray Tech (أشعة)</div>
+      </div>
+    </button>
+    <button type="button" id="tab-nurse" onclick="selectRole('nurse')" class="p-3 rounded-xl bg-slate-900 text-slate-200 font-bold text-xs text-left border border-slate-800 flex items-center gap-2.5">
+      <span class="text-xl">💉</span>
+      <div>
+        <div class="text-[10px] uppercase text-rose-400">App 3</div>
+        <div>Nurse (تمريض)</div>
+      </div>
+    </button>
+    <button type="button" id="tab-simulator" onclick="selectRole('simulator')" class="p-3 rounded-xl bg-slate-900 text-slate-200 font-bold text-xs text-left border border-slate-800 flex items-center gap-2.5">
+      <span class="text-xl">🚕</span>
+      <div>
+        <div class="text-[10px] uppercase text-amber-400">Marketplace</div>
+        <div>Bidding & 30%</div>
+      </div>
+    </button>
+  </nav>
+
+  <main id="phoneShell" class="w-full max-w-[460px] bg-slate-50 rounded-[2.25rem] border-[8px] border-slate-800 shadow-2xl overflow-hidden flex flex-col min-h-[700px]">
+    <div id="banner" class="bg-gradient-to-r from-emerald-700 to-teal-600 text-white px-5 py-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div id="bannerTag" class="text-[10px] font-bold uppercase tracking-wider bg-white/20 inline-block px-2.5 py-0.5 rounded-full mb-1">MEDDRIVE DOCTOR</div>
+          <h2 id="bannerTitle" class="text-lg font-extrabold leading-tight">Doctor Registration</h2>
+          <p id="bannerSub" class="text-xs text-emerald-100 mt-0.5">Step 1 of 4</p>
+        </div>
+        <button type="button" onclick="autoFillForm()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold border border-white/25 shrink-0">
+          ⚡ Auto-Fill
+        </button>
+      </div>
+
+      <div id="stepBar" class="mt-3 grid grid-cols-4 gap-1.5 text-[11px] font-bold">
+        <button type="button" id="step-1" onclick="jumpStep(1)" class="py-1.5 px-2 rounded-lg bg-white text-emerald-900 truncate">1. Identity</button>
+        <button type="button" id="step-2" onclick="jumpStep(2)" class="py-1.5 px-2 rounded-lg bg-white/20 text-white truncate">2. Credentials</button>
+        <button type="button" id="step-3" onclick="jumpStep(3)" class="py-1.5 px-2 rounded-lg bg-white/20 text-white truncate">3. Docs & Legal</button>
+        <button type="button" id="step-4" onclick="jumpStep(4)" class="py-1.5 px-2 rounded-lg bg-white/20 text-white truncate">4. Rates & Zones</button>
+      </div>
+    </div>
+
+    <div id="formBody" class="flex-1 p-4 sm:p-5 space-y-3.5 overflow-y-auto"></div>
+
+    <div id="formFooter" class="bg-white border-t border-slate-200 p-3.5 px-5 flex items-center justify-between gap-3">
+      <button type="button" id="backBtn" onclick="prevStep()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs disabled:opacity-40">
+        ← Back
+      </button>
+      <span id="stepCounter" class="text-xs font-bold text-slate-500">Step 1 / 4</span>
+      <button type="button" id="nextBtn" onclick="nextStep()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow">
+        Next →
+      </button>
+    </div>
+  </main>
+
+  <div id="adminModal" class="fixed inset-0 hidden bg-slate-950/80 flex items-center justify-center p-4 z-50">
+    <div class="bg-white w-full max-w-3xl rounded-3xl overflow-hidden shadow-2xl max-h-[88vh] flex flex-col">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <div class="text-[11px] font-bold uppercase text-emerald-400">MedDrive Operations</div>
+          <h3 class="font-extrabold text-base">Provider Applications & Status</h3>
+        </div>
+        <button type="button" onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-slate-800 text-white font-bold">✕</button>
+      </div>
+      <div id="adminBody" class="p-5 overflow-y-auto space-y-3 bg-slate-50 flex-1 text-xs"></div>
+    </div>
+  </div>
+
+  <div id="noticeBox" class="fixed bottom-5 right-5 hidden bg-slate-900 text-white border border-emerald-500/50 px-4 py-3 rounded-2xl shadow-2xl text-xs max-w-sm z-50">
+    <div id="noticeTitle" class="font-extrabold text-emerald-400">Notice</div>
+    <div id="noticeMsg" class="text-slate-200 mt-0.5"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
